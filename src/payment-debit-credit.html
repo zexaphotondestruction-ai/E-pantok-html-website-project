@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debit/Credit Card Payment</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, Helvetica, sans-serif; background: #f7f7f7; margin: 0; padding: 0; }
+        .header { background-color: #1976d2; color: #fff; padding: 30px 10px; text-align: center; font-size: 2.2rem; letter-spacing: 1px; }
+        .container { max-width: 420px; margin: 40px auto 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 32px 24px 24px 24px; }
+        h1 { margin-top: 0; color: #1976d2; text-align: center; font-size: 1.7rem; }
+        form { display: flex; flex-direction: column; gap: 14px; }
+        label { font-weight: 500; color: #1976d2; margin-bottom: 4px; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #bdbdbd; font-size: 1rem; background: #f9f9f9; transition: border 0.2s; box-sizing: border-box; }
+        input[type="text"]:focus, input[type="number"]:focus { border: 1.5px solid #1976d2; outline: none; background: #e3f2fd; }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1 1 0; min-width: 0; }
+        input[type="submit"] { background: #1976d2; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 10px; transition: background 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08); }
+        input[type="submit"]:hover { background: #1565c0; box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15); }
+        .back-link { display: block; text-align: center; margin-top: 22px; color: #1976d2; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .back-link:hover { color: #0d47a1; text-decoration: underline; }
+        .footer { background-color: #f1f1f1; padding: 10px; text-align: center; margin-top: 40px; font-size: 1rem; color: #888; }
+        @media (max-width: 600px) {
+            .container { margin: 16px; padding: 18px 8px 16px 8px; }
+            .header { font-size: 1.3rem; padding: 18px 4px; }
+            .row { flex-direction: column; gap: 0; }
+        }
+    </style>
+        <!-- Modal Styles -->
+        <style>
+            #services-modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.32); }
+            #services-modal .modal-content {
+                background:#fff; max-width:420px; margin:60px auto; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.12); padding:32px 24px 24px 24px; position:relative; max-height:80vh; overflow-y:auto;
+            }
+            #services-modal .back-arrow-btn {
+                position:absolute; left:16px; top:16px; background:none; border:none; font-size:1.6rem; color:#1976d2; cursor:pointer; padding:0; margin:0;
+            }
+            #services-modal .close-modal-btn {
+                margin:18px auto 0 auto; display:block; background:#1976d2; color:#fff; border:none; border-radius:6px; padding:10px 24px; font-size:1rem; font-weight:500; cursor:pointer;
+            }
+        </style>
+    <script>
+        function handleCardPayment(event) {
+            event.preventDefault();
+            // Get payment info from localStorage and add payment method and amount
+            let paymentInfo = JSON.parse(localStorage.getItem('paymentInfo')) || {};
+            paymentInfo.paymentMethod = "Debit/Credit Card";
+            paymentInfo.amount = "₱100.00";
+            paymentInfo.date = new Date().toLocaleString();
+            localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+            window.location.href = "payment-success.html";
+        }
+    </script>
+</head>
+<body>
+    <div class="header">Debit/Credit Card Payment</div>
+    <div class="container">
+        <a class="main-link" href="#" id="preview-services-link" style="margin-bottom:18px;">View Barangay Services</a>
+        <h1>Enter Card Details</h1>
+        <form onsubmit="handleCardPayment(event)">
+            <div>
+                <label for="cardName">Cardholder Name:</label>
+                <input type="text" id="cardName" name="cardName" required>
+            </div>
+            <div>
+                <label for="cardNumber">Card Number:</label>
+                <input type="text" id="cardNumber" name="cardNumber" maxlength="19" pattern="\d{16,19}" required placeholder="1234 5678 9012 3456">
+            </div>
+            <div class="row">
+                <div>
+                    <label for="expiry">Expiry Date:</label>
+                    <input type="text" id="expiry" name="expiry" maxlength="5" pattern="(0[1-9]|1[0-2])\/\d{2}" required placeholder="MM/YY">
+                </div>
+                <div>
+                    <label for="cvv">CVV:</label>
+                    <input type="number" id="cvv" name="cvv" maxlength="4" required placeholder="123">
+                </div>
+            </div>
+            <input type="submit" value="Pay Now">
+        </form>
+        <a class="back-link" href="payment-methods.html">← Back to Payment Methods</a>
+    </div>
+    <div class="footer">&copy; 2025 E-Pantok. All rights reserved.</div>
+    </body>
+    <!-- Modal for Barangay Services Preview -->
+    <div id="services-modal">
+        <div class="modal-content">
+            <button class="back-arrow-btn" id="back-arrow-btn" title="Back" aria-label="Back">&#8592;</button>
+            <h2 style="color:#1976d2; text-align:center; margin-top:0;">Barangay Services</h2>
+            <ul style="list-style:none; padding:0; margin:0;">
+                <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                    <strong>Barangay Clearance</strong><br>
+                    <span style="color:#444;">Required for various legal transactions.</span>
+                    <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                        <li>Valid ID (any government-issued)</li>
+                        <li>Proof of Residency</li>
+                        <li>Accomplished Application Form</li>
+                    </ul>
+                </li>
+                <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                    <strong>Barangay Certificate</strong><br>
+                    <span style="color:#444;">Needed for employment and other purposes.</span>
+                    <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                        <li>Valid ID</li>
+                        <li>Proof of Residency</li>
+                        <li>Purpose of Certificate</li>
+                    </ul>
+                </li>
+                <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                    <strong>Business Permit</strong><br>
+                    <span style="color:#444;">Essential for operating a business in the barangay.</span>
+                    <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                        <li>DTI/SEC Registration</li>
+                        <li>Valid ID of Business Owner</li>
+                        <li>Barangay Clearance</li>
+                        <li>Lease Contract or Land Title</li>
+                    </ul>
+                </li>
+                <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                    <strong>Community Tax Certificate</strong><br>
+                    <span style="color:#444;">Also known as cedula, required for various transactions.</span>
+                    <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                        <li>Valid ID</li>
+                        <li>Proof of Income (if applicable)</li>
+                        <li>Accomplished Application Form</li>
+                    </ul>
+                </li>
+            </ul>
+            <button class="close-modal-btn" id="close-modal-btn">Close</button>
+        </div>
+    </div>
+    <script>
+        document.getElementById('preview-services-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('services-modal').style.display = 'block';
+        });
+        document.getElementById('close-modal-btn').addEventListener('click', function() {
+            document.getElementById('services-modal').style.display = 'none';
+        });
+        document.getElementById('back-arrow-btn').addEventListener('click', function() {
+            document.getElementById('services-modal').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

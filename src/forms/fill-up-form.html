@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fill Up Form</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, Helvetica, sans-serif; background: #f7f7f7; margin: 0; padding: 0; }
+        .header { background-color: #1976d2; color: #fff; padding: 30px 10px; text-align: center; font-size: 2.2rem; letter-spacing: 1px; }
+        .container { max-width: 420px; margin: 40px auto 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 32px 24px 24px 24px; }
+        h1 { margin-top: 0; color: #1976d2; text-align: center; font-size: 1.7rem; }
+        form { display: flex; flex-direction: column; gap: 14px; }
+        label { font-weight: 500; color: #1976d2; margin-bottom: 4px; }
+        input[type="text"], input[type="tel"], select { padding: 10px; border-radius: 6px; border: 1px solid #bdbdbd; font-size: 1rem; background: #f9f9f9; transition: border 0.2s; }
+        input[type="text"]:focus, input[type="tel"]:focus, select:focus { border: 1.5px solid #1976d2; outline: none; background: #e3f2fd; }
+        input[type="submit"] { background: #1976d2; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 10px; transition: background 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08); }
+        input[type="submit"]:hover { background: #1565c0; box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15); }
+        .back-link { display: block; text-align: center; margin-top: 22px; color: #1976d2; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .back-link:hover { color: #0d47a1; text-decoration: underline; }
+        .footer { background-color: #f1f1f1; padding: 10px; text-align: center; margin-top: 40px; font-size: 1rem; color: #888; }
+        @media (max-width: 600px) {
+            .container { margin: 16px; padding: 18px 8px 16px 8px; }
+            .header { font-size: 1.3rem; padding: 18px 4px; }
+        }
+    </style>
+        <!-- Modal Styles -->
+        <style>
+            #services-modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.32); }
+            #services-modal .modal-content {
+                background:#fff; max-width:420px; margin:60px auto; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.12); padding:32px 24px 24px 24px; position:relative; max-height:80vh; overflow-y:auto;
+            }
+            #services-modal .back-arrow-btn {
+                position:absolute; left:16px; top:16px; background:none; border:none; font-size:1.6rem; color:#1976d2; cursor:pointer; padding:0; margin:0;
+            }
+            #services-modal .close-modal-btn {
+                margin:18px auto 0 auto; display:block; background:#1976d2; color:#fff; border:none; border-radius:6px; padding:10px 24px; font-size:1rem; font-weight:500; cursor:pointer;
+            }
+        </style>
+    <script>
+        // Get service from query string and set as default
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            const service = params.get('service');
+            if (service) {
+                document.getElementById('service').value = service;
+            }
+        });
+        function redirectToRequirements(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const address = document.getElementById('address').value;
+            const contact = document.getElementById('contact').value;
+            const service = document.getElementById('service').value;
+            localStorage.setItem('paymentInfo', JSON.stringify({
+                name, address, contact, service
+            }));
+            window.location.href = "barangay-requirements.html";
+        }
+    </script>
+</head>
+<body>
+    <div class="header">E-Pantok Fill Up Form</div>
+    <div class="container">
+        <h1>Fill Up Form</h1>
+        <form onsubmit="redirectToRequirements(event)">
+            <div>
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div>
+                <label for="address">Address:</label>
+                <input type="text" id="address" name="address" required>
+            </div>
+            <div>
+                <label for="contact">Contact Number:</label>
+                <input type="tel" id="contact" name="contact" required>
+            </div>
+            <div>
+                <label for="service">Select Barangay Service:</label>
+                <select id="service" name="service" required>
+                    <option value="Barangay Clearance">Barangay Clearance</option>
+                    <option value="Barangay Certificate">Barangay Certificate</option>
+                    <option value="Business Permit">Business Permit</option>
+                    <option value="Community Tax Certificate">Community Tax Certificate</option>
+                </select>
+            </div>
+            <input type="submit" value="Proceed to Requirements">
+        </form>
+        <a class="back-link" href="../barangay-services.html">← Back to Services</a>
+    </div>
+    <div class="footer">&copy; 2025 E-Pantok. All rights reserved.</div>
+</body>
+<!-- Modal for Barangay Services Preview -->
+<div id="services-modal">
+    <div class="modal-content">
+        <button class="back-arrow-btn" id="back-arrow-btn" title="Back" aria-label="Back">&#8592;</button>
+        <h2 style="color:#1976d2; text-align:center; margin-top:0;">Barangay Services</h2>
+        <ul style="list-style:none; padding:0; margin:0;">
+            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                <strong>Barangay Clearance</strong><br>
+                <span style="color:#444;">Required for various legal transactions.</span>
+                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                    <li>Valid ID (any government-issued)</li>
+                    <li>Proof of Residency</li>
+                    <li>Accomplished Application Form</li>
+                </ul>
+            </li>
+            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                <strong>Barangay Certificate</strong><br>
+                <span style="color:#444;">Needed for employment and other purposes.</span>
+                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                    <li>Valid ID</li>
+                    <li>Proof of Residency</li>
+                    <li>Purpose of Certificate</li>
+                </ul>
+            </li>
+            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                <strong>Business Permit</strong><br>
+                <span style="color:#444;">Essential for operating a business in the barangay.</span>
+                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                    <li>DTI/SEC Registration</li>
+                    <li>Valid ID of Business Owner</li>
+                    <li>Barangay Clearance</li>
+                    <li>Lease Contract or Land Title</li>
+                </ul>
+            </li>
+            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                <strong>Community Tax Certificate</strong><br>
+                <span style="color:#444;">Also known as cedula, required for various transactions.</span>
+                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                    <li>Valid ID</li>
+                    <li>Proof of Income (if applicable)</li>
+                    <li>Accomplished Application Form</li>
+                </ul>
+            </li>
+        </ul>
+        <button class="close-modal-btn" id="close-modal-btn">Close</button>
+    </div>
+</div>
+<script>
+    document.getElementById('preview-services-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('services-modal').style.display = 'block';
+    });
+    document.getElementById('close-modal-btn').addEventListener('click', function() {
+        document.getElementById('services-modal').style.display = 'none';
+    });
+    document.getElementById('back-arrow-btn').addEventListener('click', function() {
+        document.getElementById('services-modal').style.display = 'none';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - E-Pantok</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, Helvetica, sans-serif; background: #f7f7f7; margin: 0; padding: 0; }
+        .header { background-color: #1976d2; color: #fff; padding: 30px 10px; text-align: center; font-size: 2.2rem; letter-spacing: 1px; }
+        .container { max-width: 420px; margin: 40px auto 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 32px 24px 24px 24px; text-align: center; }
+        .success-icon { font-size: 3rem; color: #43a047; margin-bottom: 16px; }
+        .receipt { background: #e3f2fd; border-radius: 8px; padding: 18px 12px; margin: 18px 0; text-align: left; font-size: 1.05rem; }
+        .footer { background-color: #f1f1f1; padding: 10px; text-align: center; margin-top: 40px; font-size: 1rem; color: #888; }
+        .back-link { display: block; text-align: center; margin-top: 22px; color: #1976d2; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .back-link:hover { color: #0d47a1; text-decoration: underline; }
+        @media (max-width: 600px) {
+            .container { margin: 16px; padding: 18px 8px 16px 8px; }
+            .header { font-size: 1.3rem; padding: 18px 4px; }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentInfo = JSON.parse(localStorage.getItem('paymentInfo')) || {
+                name: "Juan Dela Cruz",
+                service: "Barangay Clearance",
+                paymentMethod: "Debit/Credit Card",
+                amount: "₱100.00",
+                date: new Date().toLocaleString()
+            };
+            document.getElementById('receipt-name').textContent = paymentInfo.name || "";
+            document.getElementById('receipt-service').textContent = paymentInfo.service || "";
+            document.getElementById('receipt-method').textContent = paymentInfo.paymentMethod || "";
+            document.getElementById('receipt-amount').textContent = paymentInfo.amount || "";
+            document.getElementById('receipt-date').textContent = paymentInfo.date || "";
+        });
+    </script>
+</head>
+<body>
+    <div class="header">e-Pantok Payment</div>
+    <div class="container">
+        <div class="success-icon">✅</div>
+        <h2>Payment Successful!</h2>
+        <p>Your payment has been processed.</p>
+        <div class="receipt">
+            <strong>Payment Receipt</strong><br><br>
+            <b>Name:</b> <span id="receipt-name"></span><br>
+            <b>Service:</b> <span id="receipt-service"></span><br>
+            <b>Payment Method:</b> <span id="receipt-method"></span><br>
+            <b>Amount:</b> <span id="receipt-amount"></span><br>
+            <b>Date:</b> <span id="receipt-date"></span>
+        </div>
+        <a class="back-link" href="barangay-services.html">← Back to Services</a>
+    </div>
+    <div class="footer">&copy; 2025 E-Pantok. All rights reserved.</div>
+</body>
+</html>
