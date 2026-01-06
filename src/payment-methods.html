@@ -37,22 +37,48 @@
             }
         </style>
     <script>
+        // Payment amounts for each service
+        const serviceAmounts = {
+            "Barangay Clearance": 100,
+            "Barangay Certificate": 80,
+            "Business Permit": 500,
+            "Community Tax Certificate": 50,
+            "Barangay Indigency": 50
+        };
+
+        function updateAmountDisplay() {
+            let paymentInfo = JSON.parse(localStorage.getItem('paymentInfo')) || {};
+            const service = paymentInfo.service || "Barangay Clearance";
+            const amount = serviceAmounts[service] || 100;
+            const el = document.getElementById('amount-display');
+            if (el) el.textContent = `₱${amount}.00`;
+        }
+
         function handlePaymentMethod(event) {
             event.preventDefault();
             const method = document.querySelector('input[name="payment_method"]:checked');
             if (!method) return;
-            // Save payment method to localStorage
             let paymentInfo = JSON.parse(localStorage.getItem('paymentInfo')) || {};
-            paymentInfo.paymentMethod = method.value === "gcash" ? "GCash" : "Debit/Credit Card";
-            localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+            const service = paymentInfo.service || "Barangay Clearance";
+            const amount = serviceAmounts[service] || 100;
+
             if (method.value === "gcash") {
-                // Simulate payment and redirect to receipt
+                paymentInfo.paymentMethod = "GCash";
+                paymentInfo.amount = `₱${amount}.00`;
+                paymentInfo.date = new Date().toLocaleString();
+                localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
                 setTimeout(() => { window.location.href = "payment-success.html"; }, 500);
-            } else if (method.value === "debit_credit") {
-                window.location.href = "payment-debit-credit.html";
+            } else if (method.value === "paymaya") {
+                paymentInfo.paymentMethod = "PayMaya";
+                paymentInfo.amount = `₱${amount}.00`;
+                paymentInfo.date = new Date().toLocaleString();
+                localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+                setTimeout(() => { window.location.href = "payment-success.html"; }, 500);
             }
         }
+
         document.addEventListener('DOMContentLoaded', function() {
+            updateAmountDisplay();
             const labels = document.querySelectorAll('.payment-options label');
             const radios = document.querySelectorAll('.payment-options input[type="radio"]');
             radios.forEach((radio, idx) => {
@@ -69,82 +95,76 @@
 <body>
     <div class="header">E-Pantok Payment Methods</div>
     <div class="container">
-        <a class="main-link" href="#" id="preview-services-link" style="margin-bottom:18px;">View Barangay Services</a>
-        <h2>Choose Your Payment Method</h2>
-        <form onsubmit="handlePaymentMethod(event)">
-            <div class="payment-options">
-                <label>
-                    <input type="radio" name="payment_method" value="gcash" required>
-                    <span>GCash</span>
-                </label>
-                <label>
-                    <input type="radio" name="payment_method" value="debit_credit">
-                    <span>Debit/Credit Card</span>
-                </label>
-            </div>
-            <button type="submit">Continue</button>
-        </form>
-        <a class="back-link" href="barangay-services.html">← Back to Services</a>
+        <div id="payment-methods-container"></div>
     </div>
     <div class="footer">&copy; 2025 E-Pantok. All rights reserved.</div>
-</body>
-<!-- Modal for Barangay Services Preview -->
-<div id="services-modal">
-    <div class="modal-content">
-        <button class="back-arrow-btn" id="back-arrow-btn" title="Back" aria-label="Back">&#8592;</button>
-        <h2 style="color:#1976d2; text-align:center; margin-top:0;">Barangay Services</h2>
-        <ul style="list-style:none; padding:0; margin:0;">
-            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
-                <strong>Barangay Clearance</strong><br>
-                <span style="color:#444;">Required for various legal transactions.</span>
-                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
-                    <li>Valid ID (any government-issued)</li>
-                    <li>Proof of Residency</li>
-                    <li>Accomplished Application Form</li>
-                </ul>
-            </li>
-            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
-                <strong>Barangay Certificate</strong><br>
-                <span style="color:#444;">Needed for employment and other purposes.</span>
-                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
-                    <li>Valid ID</li>
-                    <li>Proof of Residency</li>
-                    <li>Purpose of Certificate</li>
-                </ul>
-            </li>
-            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
-                <strong>Business Permit</strong><br>
-                <span style="color:#444;">Essential for operating a business in the barangay.</span>
-                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
-                    <li>DTI/SEC Registration</li>
-                    <li>Valid ID of Business Owner</li>
-                    <li>Barangay Clearance</li>
-                    <li>Lease Contract or Land Title</li>
-                </ul>
-            </li>
-            <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
-                <strong>Community Tax Certificate</strong><br>
-                <span style="color:#444;">Also known as cedula, required for various transactions.</span>
-                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
-                    <li>Valid ID</li>
-                    <li>Proof of Income (if applicable)</li>
-                    <li>Accomplished Application Form</li>
-                </ul>
-            </li>
-        </ul>
-        <button class="close-modal-btn" id="close-modal-btn">Close</button>
-    </div>
-</div>
 <script>
-    document.getElementById('preview-services-link').addEventListener('click', function(e) {
+    document.getElementById('preview-services-link')?.addEventListener('click', function(e) {
         e.preventDefault();
         document.getElementById('services-modal').style.display = 'block';
     });
-    document.getElementById('close-modal-btn').addEventListener('click', function() {
+    document.getElementById('close-modal-btn')?.addEventListener('click', function() {
         document.getElementById('services-modal').style.display = 'none';
     });
-    document.getElementById('back-arrow-btn').addEventListener('click', function() {
+    document.getElementById('back-arrow-btn')?.addEventListener('click', function() {
         document.getElementById('services-modal').style.display = 'none';
+    });
+
+    // Render payment methods or notice dynamically
+    document.addEventListener('DOMContentLoaded', function() {
+        let paymentInfo = JSON.parse(localStorage.getItem('paymentInfo')) || {};
+        const container = document.getElementById('payment-methods-container');
+        if (!container) return;
+        if (paymentInfo.service === "Barangay Indigency") {
+            container.innerHTML = `
+                <h2 style='text-align:center;color:#1976d2;'>No Payment Required</h2>
+                <div style='text-align:center;margin:24px 0 18px 0;color:#1976d2;font-size:1.1rem;'>Barangay Indigency is a free service.<br><span style='color:#388e3c;font-weight:500;'>No payment is required for this request.</span></div>
+                <div style='background:#e3f2fd;color:#1976d2;padding:12px 16px;border-radius:8px;margin-bottom:18px;text-align:center;font-size:1rem;'>
+                    <strong>Notice:</strong> Barangay Indigency is provided as a public service for those in need. Please ensure your information is accurate for faster processing.
+                </div>
+                <div style='text-align:center;margin:32px 0 0 0;'>
+                    <span style='display:inline-block;background:#1976d2;color:#fff;padding:12px 28px;border-radius:8px;font-size:1.15rem;font-weight:bold;letter-spacing:1px;'>Processing Barangay Indigency Request...</span>
+                </div>
+                <a class='back-link' href='barangay-services.html'>← Back to Services</a>
+            `;
+        } else {
+            container.innerHTML = `
+                <h2>Choose Your Payment Method</h2>
+                <div style='background:#e3f2fd;color:#1976d2;padding:12px 16px;border-radius:8px;margin-bottom:18px;text-align:center;font-size:1rem;'>
+                    <strong>Notice:</strong> Please select your preferred payment method to continue your request. All payments are processed securely.
+                </div>
+                <div style='text-align:center;margin-bottom:16px;font-size:1.1rem;color:#1976d2;'>
+                    Amount to Pay: <span id='amount-display'>₱100.00</span>
+                </div>
+                <form onsubmit="handlePaymentMethod(event)">
+                    <div class='payment-options'>
+                        <label>
+                            <input type='radio' name='payment_method' value='gcash' required>
+                            <span>GCash</span>
+                        </label>
+                        <label>
+                            <input type='radio' name='payment_method' value='paymaya'>
+                            <span>PayMaya</span>
+                        </label>
+                    </div>
+                    <button type='submit'>Continue</button>
+                </form>
+                <a class='back-link' href='barangay-services.html'>← Back to Services</a>
+            `;
+            setTimeout(() => {
+                updateAmountDisplay();
+                const labels = document.querySelectorAll('.payment-options label');
+                const radios = document.querySelectorAll('.payment-options input[type="radio"]');
+                radios.forEach((radio, idx) => {
+                    radio.addEventListener('change', function() {
+                        labels.forEach(l => l.classList.remove('selected'));
+                        if (radio.checked) {
+                            labels[idx].classList.add('selected');
+                        }
+                    });
+                });
+            }, 10);
+        }
     });
 </script>
 </body>

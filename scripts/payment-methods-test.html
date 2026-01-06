@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Payment Methods — Test Runner</title>
+  <style>body{font-family:Arial,Helvetica,sans-serif;margin:20px}pre{background:#f1f1f1;padding:12px;border-radius:6px}</style>
+</head>
+<body>
+  <h2>Payment Methods — Automated Test Runner</h2>
+  <p>Open this file in your browser (double-click or drag to browser). It will load <code>src/payment-methods.html</code> in an iframe and run tests for GCash and PayMaya. Results will appear here and in the console.</p>
+
+  <iframe id="frame" src="../src/payment-methods.html" width="420" height="640" style="border:1px solid #ddd;border-radius:8px"></iframe>
+
+  <h3>Results</h3>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+    <button id="runBtn" style="background:#1976d2;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer">Run Tests</button>
+    <span id="summary" style="font-weight:600;color:#1976d2"></span>
+  </div>
+  <div id="results" style="display:grid;gap:8px"></div>
+  <pre id="output" style="margin-top:12px;display:none"></pre>
+
+  <script>
+    const iframe = document.getElementById('frame');
+    const out = document.getElementById('output');
+    const resultsEl = document.getElementById('results');
+    const runBtn = document.getElementById('runBtn');
+    const summary = document.getElementById('summary');
+
+    function pretty(obj){ return typeof obj === 'object' ? JSON.stringify(obj, null, 2) : String(obj); }
+
+    function makeResultCard(r){
+      const card = document.createElement('div');
+      card.style.border = '1px solid #e0e0e0';
+      card.style.padding = '12px';
+      card.style.borderRadius = '8px';
+      card.style.background = '#fff';
+
+      const title = document.createElement('div');
+      title.textContent = `Method: ${r.method.toUpperCase()}`;
+      title.style.fontWeight = '700';
+      title.style.color = '#1976d2';
+      card.appendChild(title);
+
+      const status = document.createElement('div');
+      const ok = !r.error && r.paymentObj && r.paymentObj.paymentMethod && r.paymentObj.amount && r.redirect;
+      status.textContent = ok ? 'PASS' : 'FAIL';
+      status.style.fontWeight = '700';
+      status.style.color = ok ? '#2e7d32' : '#c62828';
+      card.appendChild(status);
+
+      const details = document.createElement('pre');
+      details.style.background = '#f7f7f7';
+      details.style.padding = '8px';
+      details.style.borderRadius = '6px';
+      details.textContent = `amountDisplayed: ${r.amountText}\npaymentInfo: ${pretty(r.paymentObj)}\nredirectedToSuccess: ${r.redirect}\nerror: ${r.error || ''}`;
+      card.appendChild(details);
+
+      return card;
+    }
+
+    function runAll(){
+      resultsEl.innerHTML = '';
+      summary.textContent = 'Running...';
+      out.style.display = 'none';
+
+      (async function(){
+        const methods = ['gcash','paymaya'];
+        const results = [];
+        let passCount = 0;
+        for (const m of methods){
+          const r = await runTestFor(m);
+          results.push(r);
+          const card = makeResultCard(r);
+          resultsEl.appendChild(card);
+          if (!r.error && r.paymentObj && r.paymentObj.paymentMethod && r.paymentObj.amount && r.redirect) passCount++;
+        }
+        summary.textContent = `${passCount}/${methods.length} passed`;
+        out.style.display = 'block';
+        out.textContent = JSON.stringify(results, null, 2);
+      })();
+    }
+
+    runBtn.addEventListener('click', runAll);
+
+    async function runTestFor(method){
+      return new Promise(resolve => {
+        // try to set storage (may throw if not ready)
+        try{ iframe.contentWindow.localStorage.setItem('paymentInfo', JSON.stringify({ service: 'Barangay Clearance' })); }catch(e){}
+
+        iframe.src = iframe.src; // reload for clean state
+
+        iframe.onload = () => {
+          try{
+            const win = iframe.contentWindow;
+            const doc = win.document;
+            win.localStorage.setItem('paymentInfo', JSON.stringify({ service: 'Barangay Clearance' }));
+
+            const amountEl = doc.getElementById('amount-display');
+            const amountText = amountEl ? amountEl.textContent : null;
+            const radio = doc.querySelector(`input[value="${method}"]`);
+            if (!radio) return resolve({ method, error: 'radio-not-found' });
+
+            radio.checked = true;
+            radio.dispatchEvent(new win.Event('change', { bubbles: true }));
+
+            const form = doc.querySelector('form');
+            if (!form) return resolve({ method, error: 'form-not-found' });
+
+            form.dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+
+            setTimeout(() => {
+              let paymentObj = null;
+              try{ paymentObj = JSON.parse(win.localStorage.getItem('paymentInfo') || 'null'); }catch(e){}
+              const redirect = typeof win.location.href === 'string' && win.location.href.endsWith('payment-success.html');
+              resolve({ method, amountText, paymentObj, redirect });
+            }, 900);
+          }catch(err){
+            resolve({ method, error: 'iframe-access-error', detail: String(err) });
+          }
+        };
+      });
+    }
+
+    // Run initially once
+    runAll();
+  </script>
+</body>
+</html>

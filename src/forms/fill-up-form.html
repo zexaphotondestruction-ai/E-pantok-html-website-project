@@ -135,20 +135,79 @@
                 </ul>
             </li>
         </ul>
-        <button class="close-modal-btn" id="close-modal-btn">Close</button>
-    </div>
-</div>
-<script>
-    document.getElementById('preview-services-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        document.getElementById('services-modal').style.display = 'block';
+
+    function getServiceFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('service') || "Barangay Clearance";
+    }
+
+    function renderDynamicFields(service) {
+        const container = document.getElementById('dynamic-fields');
+        container.innerHTML = "";
+        const fields = serviceFields[service] || [];
+        fields.forEach(field => {
+            const div = document.createElement('div');
+            div.style.marginTop = "16px";
+            const label = document.createElement('label');
+            label.setAttribute('for', field.id);
+            label.style.fontWeight = "500";
+            label.style.color = "#1976d2";
+            label.style.marginBottom = "4px";
+            label.textContent = field.label + (field.required ? " *" : "");
+            const input = document.createElement('input');
+            input.type = field.type;
+            input.id = field.id;
+            input.name = field.id;
+            input.required = field.required;
+            input.style.width = "100%";
+            input.style.padding = "10px";
+            input.style.borderRadius = "6px";
+            input.style.border = "1px solid #bdbdbd";
+            input.style.fontSize = "1rem";
+            input.style.background = "#f9f9f9";
+            input.style.transition = "border 0.2s";
+            div.appendChild(label);
+            div.appendChild(input);
+            container.appendChild(div);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Modal events
+        const previewLink = document.getElementById('preview-services-link');
+        if (previewLink) {
+            previewLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('services-modal').style.display = 'block';
+            });
+        }
+        document.getElementById('close-modal-btn').addEventListener('click', function() {
+            document.getElementById('services-modal').style.display = 'none';
+        });
+        document.getElementById('back-arrow-btn').addEventListener('click', function() {
+            document.getElementById('services-modal').style.display = 'none';
+        });
+        // Render dynamic fields
+        const service = getServiceFromQuery();
+        renderDynamicFields(service);
     });
-    document.getElementById('close-modal-btn').addEventListener('click', function() {
-        document.getElementById('services-modal').style.display = 'none';
-    });
-    document.getElementById('back-arrow-btn').addEventListener('click', function() {
-        document.getElementById('services-modal').style.display = 'none';
-    });
-</script>
+
+    function redirectToRequirements(event) {
+        event.preventDefault();
+        const name = document.getElementById('name').value;
+        const address = document.getElementById('address').value;
+        const contact = document.getElementById('contact').value;
+        const service = getServiceFromQuery();
+        // Collect dynamic fields
+        const dynamic = {};
+        const fields = serviceFields[service] || [];
+        fields.forEach(field => {
+            dynamic[field.id] = document.getElementById(field.id)?.value || "";
+        });
+        localStorage.setItem('paymentInfo', JSON.stringify({
+            name, address, contact, service, ...dynamic
+        }));
+        window.location.href = "barangay-requirements.html";
+    }
 </body>
 </html>
