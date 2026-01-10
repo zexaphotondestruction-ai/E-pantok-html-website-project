@@ -37,6 +37,17 @@
             .container { margin: 16px; padding: 18px 8px 16px 8px; }
             .header { font-size: 1.3rem; padding: 18px 4px; }
         }
+        /* Modal & Services styles */
+        #services-modal.modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.32); }
+        #services-modal.modal[aria-hidden="false"] { display:block; }
+        #services-modal .modal-content { background:#fff; max-width:420px; margin:60px auto; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.12); padding:32px 24px 24px 24px; position:relative; max-height:80vh; overflow-y:auto; }
+        #services-modal .modal-back { position:absolute; left:16px; top:16px; background:none; border:none; font-size:1.6rem; color:#1976d2; cursor:pointer; padding:0; margin:0; }
+        #services-modal .modal-title { color:#1976d2; text-align:center; margin-top:0; }
+        #services-modal .modal-list { list-style:none; padding:0; margin:0; }
+        #services-modal .service-item { background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px; }
+        #services-modal .service-desc { color:#444; }
+        #services-modal .modal-close { margin:18px auto 0 auto; display:block; background:#1976d2; color:#fff; border:none; border-radius:6px; padding:10px 24px; font-size:1rem; font-weight:500; cursor:pointer; }
+
     </style>
 </head>
 <body>
@@ -49,62 +60,63 @@
     <div class="footer">&copy; 2025 E-Pantok. All rights reserved.</div>
 </body>
 <!-- Modal for Barangay Services Preview -->
-<div id="services-modal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.32);">
-    <div style="background:#fff; max-width:420px; margin:60px auto; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.12); padding:32px 24px 24px 24px; position:relative; max-height:80vh; overflow-y:auto;">
-        <button id="back-arrow-btn" style="position:absolute; left:16px; top:16px; background:none; border:none; font-size:1.6rem; color:#1976d2; cursor:pointer; padding:0; margin:0;" title="Back" aria-label="Back">&#8592;</button>
-        <h2 style="color:#1976d2; text-align:center; margin-top:0;">Barangay Services</h2>
-        <ul style="list-style:none; padding:0; margin:0;">
-                        <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+<div id="services-modal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+        <button id="back-arrow-btn" class="modal-back" title="Back" aria-label="Back">&#8592;</button>
+        <h2 class="modal-title">Barangay Services</h2>
+        <ul class="modal-list">
+                        <li class="service-item">
                                 <strong>Barangay Clearance</strong><br>
-                                <span style="color:#444;">Required for various legal transactions.</span>
-                                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                                <span class="service-desc">Required for various legal transactions.</span>
+                                <ul class='service-list-sub' style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
                                     <li>Valid ID (any government-issued)</li>
                                     <li>Proof of Residency</li>
                                     <li>Accomplished Application Form</li>
                                 </ul>
                         </li>
-                        <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                        <li class="service-item">
                                 <strong>Barangay Certificate</strong><br>
-                                <span style="color:#444;">Needed for employment and other purposes.</span>
-                                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                                <span class="service-desc">Needed for employment and other purposes.</span>
+                                <ul class='service-list-sub' style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
                                     <li>Valid ID</li>
                                     <li>Proof of Residency</li>
                                     <li>Purpose of Certificate</li>
                                 </ul>
                         </li>
-                        <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                        <li class="service-item">
                                 <strong>Business Permit</strong><br>
-                                <span style="color:#444;">Essential for operating a business in the barangay.</span>
-                                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                                <span class="service-desc">Essential for operating a business in the barangay.</span>
+                                <ul class='service-list-sub' style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
                                     <li>DTI/SEC Registration</li>
                                     <li>Valid ID of Business Owner</li>
                                     <li>Barangay Clearance</li>
                                     <li>Lease Contract or Land Title</li>
                                 </ul>
                         </li>
-                        <li style="background:#f1f1f1; border-radius:8px; margin-bottom:14px; padding:14px 12px;">
+                        <li class="service-item">
                                 <strong>Community Tax Certificate</strong><br>
-                                <span style="color:#444;">Also known as cedula, required for various transactions.</span>
-                                <ul style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
+                                <span class="service-desc">Also known as cedula, required for various transactions.</span>
+                                <ul class='service-list-sub' style='margin:8px 0 0 16px; padding:0; color:#1976d2; font-size:0.98rem;'>
                                     <li>Valid ID</li>
                                     <li>Proof of Income (if applicable)</li>
                                     <li>Accomplished Application Form</li>
                                 </ul>
                         </li>
         </ul>
-    <button id="close-modal-btn" style="margin:18px auto 0 auto; display:block; background:#1976d2; color:#fff; border:none; border-radius:6px; padding:10px 24px; font-size:1rem; font-weight:500; cursor:pointer;">Close</button>
+    <button id="close-modal-btn" class="modal-close">Close</button>
     </div>
 </div>
 <script>
+    const servicesModal = document.getElementById('services-modal');
     document.getElementById('preview-services-link').addEventListener('click', function(e) {
         e.preventDefault();
-        document.getElementById('services-modal').style.display = 'block';
+        servicesModal.setAttribute('aria-hidden','false');
     });
     document.getElementById('close-modal-btn').addEventListener('click', function() {
-        document.getElementById('services-modal').style.display = 'none';
+        servicesModal.setAttribute('aria-hidden','true');
     });
     document.getElementById('back-arrow-btn').addEventListener('click', function() {
-        document.getElementById('services-modal').style.display = 'none';
+        servicesModal.setAttribute('aria-hidden','true');
     });
 </script>
 </body>
