@@ -27,11 +27,15 @@
         }
     </style>
     <script>
-        // Initialize Supabase
-        const supabase = window.supabase.createClient(
-            'https://vklhpcwjuqfleushgbdj.supabase.co',
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZrbGhwY3dqdXFmbGV1c2hnYmRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc2ODUzNjIsImV4cCI6MjA3MzI2MTM2Mn0.fiYh7LLEPpuWgBFceqUQ79S-fR71p7XfoBgXPTDGijg'
-        );
+        // Supabase config: do NOT embed service_role or other secrets in front-end. Set a public ANON key in a local config (gitignored) or on the server.
+        const SUPABASE_URL = 'https://vklhpcwjuqfleushgbdj.supabase.co';
+        const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || null; // set this in a separate, gitignored config
+        let supabase = null;
+        if (SUPABASE_ANON_KEY) {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } else {
+            console.warn('Supabase anon key not set on the client. Falling back to local storage for payments. Do NOT commit service_role keys to repo.');
+        }
 
         async function redirectToPaymentMethods(event) {
             event.preventDefault();
@@ -40,14 +44,19 @@
             const contact = document.getElementById('contact').value;
             const service = document.getElementById('service').value;
 
-            // Insert into Supabase table 'payments'
-            const { data, error } = await supabase
-                .from('payments')
-                .insert([{ name, address, contact, service }]);
+            // Insert into Supabase table 'payments' when configured; otherwise fallback to local storage
+            if (supabase) {
+                const { data, error } = await supabase
+                    .from('payments')
+                    .insert([{ name, address, contact, service }]);
 
-            if (error) {
-                alert('Error saving to database: ' + error.message);
-                return;
+                if (error) {
+                    alert('Error saving to database: ' + error.message);
+                    return;
+                }
+            } else {
+                // Save to localStorage for payment receipt when no Supabase key
+                console.warn('Saving payment locally because Supabase is not configured.');
             }
 
             // Save to localStorage for payment receipt
